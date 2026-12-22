@@ -18,6 +18,7 @@ import { detail, setDetail } from 'artshape-render/mesh/detail';
 import { meanRadiance, parseHdr } from 'artshape-render/render/hdr';
 import { createEditor } from './editor/index';
 import { buildPalette } from './editor/palette';
+import { rebuilder } from './editor/rebuild';
 import { sketchNames } from './editor/help';
 import { store } from './editor/store';
 
@@ -288,10 +289,10 @@ function persist() {
   refreshActions();
 }
 
-let recompile = 0;
-const editor = createEditor(document.getElementById('source')!, sourceFor(...select.value.split(':') as [string, string]) ?? '', () => {
-  clearTimeout(recompile);
-  recompile = window.setTimeout(build, 120);
+const edits = rebuilder({ build, frame: requestAnimationFrame });
+const editor = createEditor(document.getElementById('source')!, sourceFor(...select.value.split(':') as [string, string]) ?? '', (scrubbed) => {
+  if (scrubbed) edits.scrubbed();
+  else edits.typed();
   persist();
 }, (pos) => selectFromSource(pos));
 buildPalette(document.getElementById('palette')!, editor.view);

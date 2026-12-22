@@ -61,6 +61,25 @@ describe('createEditor: onChange fires on a real edit', () => {
   });
 });
 
+describe('createEditor: onChange says whether a number was scrubbed', () => {
+  it('a typed edit is not a scrub', () => {
+    const onChange = vi.fn();
+    const editor = createEditor(host(), 'abc', onChange, () => {});
+    editor.view.dispatch({ changes: { from: 3, insert: 'd' }, userEvent: 'input.type' });
+    expect(onChange).toHaveBeenCalledWith(false);
+  });
+
+  it('a nudged number is one, by the key that nudges it', () => {
+    const onChange = vi.fn();
+    const editor = createEditor(host(), 'length: 34', onChange, () => {});
+    editor.view.dispatch({ selection: { anchor: 9 } });
+    editor.view.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, bubbles: true, cancelable: true }));
+    expect(editor.get()).toBe('length: 35');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+});
+
 describe('createEditor: onCursor fires on selection changes, not edits', () => {
   it('fires when the cursor moves', () => {
     const onCursor = vi.fn();

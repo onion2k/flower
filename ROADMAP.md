@@ -1527,6 +1527,48 @@ and the rose, the briolette, the checkerboard and the lens. A sketch may
 ask for any of them by name. Heist keeps the sheets. Library v0.15.0, which
 this sketchbook pins from here.
 
+## A number that moves the piece, December 2026
+
+Dragging a number was meant to rebuild the piece as it went, and did not.
+Every edit put the rebuild off by 120 ms, which is right for typing, where
+a half-typed word does not compile; a drag never pauses that long, so two
+seconds of dragging drew nothing until the hand stopped. A scrub is now
+built at once, at most once a frame, and typing still waits
+(`editor/rebuild.ts`).
+
+Measured with a real drag in headless Chrome at 1400×1000, on the Mac mini,
+with another session's browsers on the same GPU, so the figures lean slow:
+
+| | pieces a second, before | after | edit to drawn |
+| --- | --- | --- | --- |
+| rosette | 0 | 60 | 8 ms |
+| boutique | 0 | 60 | 28–33 ms |
+| chess | 0 | 42 | 122 ms |
+
+Over six seconds the last third of the drag was drawn as promptly as the
+first, so nothing queues up behind the hand, and the ladder did not move.
+
+**Waiting for the GPU was tried and taken out.** The plan was to hold each
+build until the last piece had been drawn, to stop frames queueing. It
+brought the chess set down to 7 pieces a second and drew each no sooner;
+two and three in flight fell between. The browser already holds the frames
+back when the GPU is behind. On SwiftShader, some two hundred times slower,
+a drag is a slide show, about one and a half pieces a second and the page
+slow to answer the mouse, but the device is kept and the GPU is idle again
+0.7 s after the button comes up. A real slow laptop has not been tried.
+
+**The body counter, in the library and not yet picked up here.** It took 36
+seconds on the cherry in its worker, and an edit made meanwhile waited for
+it. Two things were most of that: looking for parts buried in other parts
+read every triangle of the piece for every pair, and triangles that shared
+a cell were tested in full however far apart. With each part's own range
+and box, and a box for each triangle, the cherry takes 1.8 s, the hydrangea
+0.35 for 7.4 and the chess set 0.7 for 6.3. Of the eighty-three sketches
+eighty-two answer exactly as before; the cherry goes from 82 bodies to 83,
+since a petal had been counted as joined to a speck of solder six
+millimetres off. It is on the library's `quicker-body-count` branch, and
+arrives with the release that carries it.
+
 ## Open, from the first phase
 
 - A cushion whose collar softens with the cloth rather than a fixed slope,

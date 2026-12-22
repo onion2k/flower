@@ -23,8 +23,9 @@ day the renderer moved out.
 
 - **The editor** (`src/editor/__tests__`) — number-scrubbing and
   parameter-help logic, both pure over a bare CodeMirror `EditorState`;
-  the localStorage-backed sketch store; and `createEditor` itself under
-  jsdom.
+  the localStorage-backed sketch store; when an edit is rebuilt, at once for
+  a scrub and after a pause for typing, with the frames handed in; and
+  `createEditor` itself under jsdom.
 - **The examples** (`src/__tests__`) — that every sketch in the picker
   compiles, builds more than one placement, and is listed in a group; a
   sketch that fails here fails in the picker, where the user sees an error

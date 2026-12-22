@@ -44,7 +44,10 @@ const theme = EditorView.theme({
 const replacing = Annotation.define<boolean>();
 
 export function createEditor(
-  parent: HTMLElement, doc: string, onChange: () => void, onCursor: (pos: number) => void,
+  parent: HTMLElement, doc: string,
+  /** An edit was made; `scrubbed` when it was a number dragged or nudged, which leaves a whole sketch behind it. */
+  onChange: (scrubbed: boolean) => void,
+  onCursor: (pos: number) => void,
 ): SketchEditor {
   const view = new EditorView({
     parent,
@@ -67,7 +70,7 @@ export function createEditor(
         EditorState.tabSize.of(2),
         theme,
         EditorView.updateListener.of((u) => {
-          if (u.docChanged && !u.transactions.some((t) => t.annotation(replacing))) onChange();
+          if (u.docChanged && !u.transactions.some((t) => t.annotation(replacing))) onChange(u.transactions.some((t) => t.isUserEvent('scrub')));
           // a cursor move is silent while the text is changing: the rebuild's own
           // report will place the selection against the new placements
           else if (u.selectionSet) onCursor(u.state.selection.main.head);
