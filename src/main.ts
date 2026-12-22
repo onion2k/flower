@@ -46,7 +46,9 @@ try {
   viewer = await Viewer.create(stage, (info) => {
     diagnosticText.textContent = `GPU device lost (${info.reason}): ${info.message || 'the GPU timed out'} — reload the page`;
     diagnosticEl.classList.add('bad');
-  });
+    // a page for looking at one still thing: drawn as well as the machine can
+    // once it has stopped moving, and traced as fast as it can
+  }, { sharpAtRest: true, fillTrace: true });
 } catch (err) {
   diagnosticText.textContent = `renderer unavailable: ${(err as Error).message}`;
   diagnosticEl.classList.add('bad');
@@ -577,6 +579,9 @@ viewSet.append(
 );
 
 applyKey();
+// the grain on the finished picture, even from shadow to highlight, before
+// the page's colour is painted in radiance that the film maps back to it
+viewer.setFilm({ grainOn: 'picture' });
 viewer.setBackground(hexToRgb(state.background));
 // the film: how the finished frame comes to the screen
 const filmSet = document.createElement('fieldset');

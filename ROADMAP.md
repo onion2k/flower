@@ -1575,6 +1575,74 @@ they differ by no more than v0.15.0 differs from itself between one load of
 the page and the next. The one change to what is drawn is in Firefox, where
 the environment now bakes at all.
 
+## Sharp at rest, traced sooner, and the grain put right, December 2026
+
+Three things found by asking what would make the page faster or better to
+look at. All three are options of the library's from v0.52.0, off unless
+asked, and this page asks for them; the pin goes from v0.49.1 to it, and what
+else lies between is the game path's. Measured headless on the M4 Pro at 1360×600, dpr 2.
+
+**A still view was drawn at whatever the last orbit, or the last bake, had
+left the ladder at.** The frames drawn while the occlusion bakes were timed
+as the piece's own, so in final all ten sketches tried came to rest below
+full, neon at 0.35 of the scale and chess at 0.59, and stayed there until
+the view was moved. Now a view nothing has stirred for 150 ms is drawn
+whole, supersampled in final, if one such frame fits in a quarter of a
+second, and as large as fits if not; and the ladder is not judged by a still
+view's frames while a bake is landing. The sharp frame is asked for 170 to
+240 ms after the camera stops. A second and a half after an orbit in final:
+
+| | before | after |
+| --- | --- | --- |
+| ring | 13.06 Mpx | 13.06 Mpx |
+| hydrangea | 2.42 | 13.06 |
+| chess | 1.06 | 13.06 |
+| neon | 0.61 | 13.06 once, then 3.26 |
+
+Neon's supersampled frame takes 306 ms, which is over; drawn, it is kept, and
+the next rest goes without the supersample and gives up no scale. In draft neon goes from 0.70 Mpx to 1.80, and the rest were at 1.80 already.
+What it costs: the picture sharpens once the bakes are in, about four seconds
+after a heavy sketch is picked in final, and neon's take two seconds longer for
+its frames being larger meanwhile. And the ladder, no longer brought down by
+the bakes, finds an orbit's level during the first orbit of a heavy piece:
+chess ran at a median of 32.7 ms in its first and 30.3 by its third, against
+27.7 before, with a frame or two of 70.
+
+**The tracer took one band a frame, and left the GPU idle for the rest of
+it.** It now takes as much as the GPU keeps up with, and is the same picture
+to the bit. A full 1024 samples at 3.26 Mpx:
+
+| | before | after |
+| --- | --- | --- |
+| ring | 51 s | 16–17 s |
+| chess | 51 s | 20–22 s |
+
+The page ticks at 60 Hz throughout. **Scaling the next frame from the last
+one's time was tried and taken out:** it made chess slower than it had been.
+A GPU with little to do lowers its clock, so one band and two came back in
+the same 17 ms or so, and the time said there was no room when two thirds of
+it was free. It is found by trying instead: more while frames come back on
+time, less when one is late.
+
+**The grain was added to the light, before the display's curve,** which is
+steepest at black: the page's dark corner, 6 levels without grain, came out at
+12.2 with single pixels at 34. On the finished picture it is 6.4, with nothing
+over 10. The slider means what it did in the middle tones and less in the
+shadows, so a piece whose grain was set by eye against a dark page may want
+more of it.
+
+A size given to a canvas wipes it, and the ladder gives one just after a frame
+is drawn, so a step leaves the canvas empty for a tick. Chrome was never seen
+to show it: of some hundred and forty-six frames it presented through fifteen
+steps none was dark. This page now gives the size before the next frame is
+drawn.
+
+On SwiftShader, two hundred times slower, before and after are alike: the
+device is kept, the trace stays at one band, and the ladder is where it was.
+The view had not come to rest there within a minute, so what a very slow
+machine draws at rest is held by the arithmetic's tests and has not been
+seen. A real slow laptop has not been tried.
+
 ## Open, from the first phase
 
 - A cushion whose collar softens with the cloth rather than a fixed slope,
