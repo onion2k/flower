@@ -1645,8 +1645,8 @@ seen. A real slow laptop has not been tried.
 
 ## The table baked, final traced, and a picture to keep, December 2026
 
-Three things, each an option in the library that nobody else is given
-unasked. Measured headless on the M4 Pro.
+Three things, each an option in the library from v0.53.0 that nobody else is
+given unasked. Measured headless on the M4 Pro.
 
 **The table's light was worked out at every pixel of it, every frame,** and
 again wherever polished metal reflects the table, though nothing about it
