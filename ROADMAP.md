@@ -1557,7 +1557,7 @@ a drag is a slide show, about one and a half pieces a second and the page
 slow to answer the mouse, but the device is kept and the GPU is idle again
 0.7 s after the button comes up. A real slow laptop has not been tried.
 
-**The body counter, in the library and not yet picked up here.** It took 36
+**The body counter, in the library, v0.49.1.** It took 36
 seconds on the cherry in its worker, and an edit made meanwhile waited for
 it. Two things were most of that: looking for parts buried in other parts
 read every triangle of the piece for every pair, and triangles that shared
@@ -1566,8 +1566,14 @@ and box, and a box for each triangle, the cherry takes 1.8 s, the hydrangea
 0.35 for 7.4 and the chess set 0.7 for 6.3. Of the eighty-three sketches
 eighty-two answer exactly as before; the cherry goes from 82 bodies to 83,
 since a petal had been counted as joined to a speck of solder six
-millimetres off. It is on the library's `quicker-body-count` branch, and
-arrives with the release that carries it.
+millimetres off. In the page the cherry is counted 1.8 s after it is picked,
+where v0.15.0 took 34.9.
+
+The pin goes from v0.15.0 to v0.49.1 for it, and nearly all of what lies
+between is the game path's. The pictures here were compared across the two:
+they differ by no more than v0.15.0 differs from itself between one load of
+the page and the next. The one change to what is drawn is in Firefox, where
+the environment now bakes at all.
 
 ## Open, from the first phase
 
