@@ -94,6 +94,14 @@
       .actions button { background: transparent; border: 1px solid var(--line); border-radius: 3px;
         color: var(--dim); font: inherit; font-size: 10px; padding: 3px 7px; cursor: pointer; }
       .actions button:hover { color: var(--text); border-color: var(--dim); }
+      dialog.picture { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px;
+        padding: 16px; width: 280px; font-size: 12px; }
+      dialog.picture::backdrop { background: rgba(11, 12, 14, 0.45); }
+      dialog.picture p { margin: 0 0 10px; }
+      dialog.picture progress { width: 100%; height: 6px; accent-color: var(--accent); }
+      dialog.picture button { display: block; margin: 12px 0 0 auto; background: transparent; border: 1px solid var(--line);
+        border-radius: 3px; color: var(--text); font: inherit; font-size: 11px; padding: 3px 10px; cursor: pointer; }
+      dialog.picture button:hover { border-color: var(--dim); }
       select { width: 100%; background: #0e1013; color: var(--text); border: 1px solid var(--line);
         border-radius: 3px; padding: 5px 6px; font: inherit; }
       input[type=checkbox] { accent-color: var(--accent); margin-right: 6px; }

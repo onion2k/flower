@@ -12,7 +12,7 @@ import type { Anchor, Part } from 'artshape-render/parts/types';
 import type { Placement } from 'artshape-render/assembly/assembly';
 import type { Span } from 'artshape-render/dsl/lexer';
 import type { Mesh } from 'artshape-render/mesh/types';
-import { RUNGS, tierFor, Viewer, tableNames, type Quality, type TableName } from 'artshape-render/render/viewer';
+import { RUNGS, tierFor, Viewer, tableNames, type PictureOptions, type Quality, type TableName } from 'artshape-render/render/viewer';
 import { RIGS, rigNames, type Piece, type RigName } from './rigs';
 import { detail, setDetail } from 'artshape-render/mesh/detail';
 import { meanRadiance, parseHdr } from 'artshape-render/render/hdr';
@@ -21,6 +21,7 @@ import { buildPalette } from './editor/palette';
 import { rebuilder } from './editor/rebuild';
 import { sketchNames } from './editor/help';
 import { store } from './editor/store';
+import { download, savePicture } from './picture';
 
 const stage = document.getElementById('stage')!;
 const controlsEl = document.getElementById('controls')!;
@@ -48,7 +49,7 @@ try {
     diagnosticEl.classList.add('bad');
     // a page for looking at one still thing: drawn as well as the machine can
     // once it has stopped moving, and traced as fast as it can
-  }, { sharpAtRest: true, fillTrace: true });
+  }, { sharpAtRest: true, fillTrace: true, bakedTable: true, cleanTrace: true, brushedTrace: true, traceAtRest: true });
 } catch (err) {
   diagnosticText.textContent = `renderer unavailable: ${(err as Error).message}`;
   diagnosticEl.classList.add('bad');
@@ -344,14 +345,13 @@ const remove = action('delete', 'remove this sketch from the browser', () => {
   fillSubjects();
   chooseSubject(`Sketches:${exampleNames[0]}`);
 });
-action('export', 'download this sketch as a text file', () => {
+const exportText = action('export', 'download this sketch as a text file', () => {
   const [, name] = select.value.split(':');
-  const blob = new Blob([editor.get()], { type: 'text/plain' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${name}.sketch`;
-  a.click();
-  URL.revokeObjectURL(a.href);
+  download(`${name}.sketch`, new Blob([editor.get()], { type: 'text/plain' }));
+});
+action('save picture', 'trace this view, large, and download it as a PNG', () => {
+  const [, name] = select.value.split(':');
+  void savePicture({ picture: finePicture }, name);
 });
 action('import…', 'open a sketch file from disk into Mine', () => {
   const input = document.createElement('input');
@@ -374,12 +374,37 @@ action('import…', 'open a sketch file from disk into Mine', () => {
   input.click();
 });
 
+/**
+ * A picture of the piece at the catalogue's own density, whatever the page is
+ * showing it at: draft's half as many segments are straight lines round a ring
+ * at the size a picture is.
+ */
+async function finePicture(options?: PictureOptions): Promise<Blob> {
+  // a dense piece holds the page while it is built: the dialog is seen first
+  await new Promise((ok) => setTimeout(ok, 50));
+  const rebuild = () => {
+    // a build takes up the sketch's own metal, and the picture is of the one on the screen
+    const { metal, finish } = state;
+    build();
+    metalSelect.value = state.metal = metal;
+    finishSelect.value = state.finish = finish;
+    viewer.setMaterial(metal, finish);
+  };
+  if (detail() < 1) { setDetail(1); rebuild(); }
+  try {
+    return await viewer.picture(options);
+  } finally {
+    if (applyDetail()) rebuild();
+  }
+}
+
 /** Only the actions that make sense for the subject on screen are shown. */
 function refreshActions() {
   const [kind, name] = select.value.split(':');
   const sketch = isSketchKind(kind);
-  actions.hidden = !sketch;
   saveAs.hidden = !sketch;
+  // the editor's text is some other subject's then; a picture can be made of anything
+  exportText.hidden = !sketch;
   reset.hidden = !(kind === 'Sketches' && store.draft(name) !== undefined);
   remove.hidden = kind !== 'Mine';
 }

@@ -1643,6 +1643,71 @@ The view had not come to rest there within a minute, so what a very slow
 machine draws at rest is held by the arithmetic's tests and has not been
 seen. A real slow laptop has not been tried.
 
+## The table baked, final traced, and a picture to keep, December 2026
+
+Three things, each an option in the library that nobody else is given
+unasked. Measured headless on the M4 Pro.
+
+**The table's light was worked out at every pixel of it, every frame,** and
+again wherever polished metal reflects the table, though nothing about it
+changes until a light or the piece does. It is baked now, once, into a map
+over the table (`bakedTable`). A draft frame at 1.80 Mpx, in milliseconds,
+the medians of seven runs of eight taken in turn; a build against itself
+differs by up to 3%:
+
+| | before | after | | a light dragged |
+| --- | --- | --- | --- | --- |
+| rosette | 7.6 | 6.2 | −18% | +10% |
+| ring | 9.6 | 7.3 | −24% | −7% |
+| boutique | 16.1 | 14.9 | −7 to −10% | +6% |
+| chess | 23.8 | 20.0 | −16 to −19% | −8% |
+
+The stand-in timed before it was built had said 17 to 26. With time to take
+more taps than a frame can, the finished map is nearer the tracer in a wide
+shadow as well, and has less grain in it.
+
+**Final gives a still view to the tracer** (`traceAtRest`). The drawn frame
+stands until the trace has 64 samples, and the trace comes in over it in
+350 ms. Seconds from picking final, at 3.26 Mpx:
+
+| | drawn | trace shown | finished |
+| --- | --- | --- | --- |
+| rosette | 1.5 | 2.6 | 13.9 |
+| ring | 1.0 | 2.4 | 19.8 |
+| chess | 3.8 | 5.4 | 25.5 |
+| boutique | 4.2 | 6.6 | 34.6 |
+
+Let go of an orbit and it is back in 2.6 to 3.8 s. Draft never does it: draft
+is for working. A view with anchors, a selection, the focus helper or a debug
+view on it stays drawn, since the tracer has none of them.
+
+Three things in the tracer had to be put right before it could be shown unasked
+(`cleanTrace`, `brushedTrace`), and cost 8 to 14% more a sample:
+
+- *Speckles,* which more samples hardly remove. Dots left at 256 samples:
+  rosette 119 to 66, ring 182 to 34, boutique 185 to 104, chess 221 to 124.
+  The price is that the gleam metal throws on a table is a little softer.
+- *Enamel over polished metal was nearly black:* 0.067 where the same glaze
+  over satin gave 0.644. The metal was taken for a mirror, and its colour
+  never chosen. The library's default tracer still does this.
+- *Brushed metal had lost its streaks.* The grain's direction is kept at each
+  corner of the mesh. Kept by the triangle, it drew a sawtooth on an axe.
+
+All 84 sketches were traced and compared with final. What still differs is a
+coloured stone with dark metal close behind it: the battleaxe's sapphire is
+deep blue drawn and nearly colourless traced. Sixteen bounces in place of six
+(`gemBounces`) made no difference to it.
+
+**Save picture** traces the view at 3840 pixels across and 512 samples, and
+downloads a PNG of about 11 MB: 11 s for the rosette, 17 for the ring. The
+piece is built at full detail for it whatever the page is set to, since
+draft's half as many segments are straight lines round a ring at that size.
+Bloom's reach is a fixed number of halvings, so its glow is narrower in a
+picture than on the page.
+
+A single part from the picker showed *export*, which would have written some
+other sketch's text. It does not now.
+
 ## Open, from the first phase
 
 - A cushion whose collar softens with the cloth rather than a fixed slope,

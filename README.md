@@ -65,14 +65,16 @@ shift, and a focus that can be shown as peaking; and a film pass — tonemap,
 vignette, grain, fringe, depth of field.
 
 **Draft quality is the default**, because an edit should show in a frame.
-Final is for looking at, and traced hands the still view to a path tracer
-that converges while nothing moves. The renderer measures the machine it
+Final is for looking at: once nothing has moved for a moment it gives the
+view to a path tracer, and the traced picture comes in over the drawn one.
+Traced shows the tracer at work from its first sample. The renderer measures the machine it
 is on and holds the picture to what that machine can draw; the `gpu` row
 in the stats says what it found, and clicking it copies a report.
 
 **Sketches you write are yours.** *Save as…* keeps one in the browser
 under a name, *export* writes it to a text file, *import…* reads one
-back. An edit to a built-in example is kept as a draft beside it, and
+back. *Save picture* traces the view at 3840 pixels across, whatever the page
+is set to, and downloads it as a PNG. An edit to a built-in example is kept as a draft beside it, and
 *reset* throws it away.
 
 ## How it is put together

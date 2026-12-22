@@ -31,7 +31,9 @@ day the renderer moved out.
   sketch that fails here fails in the picker, where the user sees an error
   instead of the piece it promises. And the chess set checked as a chess
   set: a board whose colours a player would recognise, and thirty-two men
-  on the squares they start a game on.
+  on the squares they start a game on. And the dialog a picture is saved
+  from: that it says how far it is, keeps the file under the sketch's name,
+  keeps nothing when it is called off, and says why when it cannot be made.
 
 ## What's not covered, and why
 
