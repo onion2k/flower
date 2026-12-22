@@ -1681,8 +1681,9 @@ Let go of an orbit and it is back in 2.6 to 3.8 s. Draft never does it: draft
 is for working. A view with anchors, a selection, the focus helper or a debug
 view on it stays drawn, since the tracer has none of them.
 
-Three things in the tracer had to be put right before it could be shown unasked
-(`cleanTrace`, `brushedTrace`), and cost 8 to 14% more a sample:
+Four things in the tracer had to be put right before it could be shown unasked.
+The first three (`cleanTrace`, `brushedTrace`) cost 8 to 14% more a sample, and
+the fourth (`seatedStones`) about 5:
 
 - *Speckles,* which more samples hardly remove. Dots left at 256 samples:
   rosette 119 to 66, ring 182 to 34, boutique 185 to 104, chess 221 to 124.
@@ -1692,11 +1693,17 @@ Three things in the tracer had to be put right before it could be shown unasked
   never chosen. The library's default tracer still does this.
 - *Brushed metal had lost its streaks.* The grain's direction is kept at each
   corner of the mesh. Kept by the triangle, it drew a sawtooth on an axe.
+- *Set stones had lost their colour.* A loose sapphire traced as it was drawn,
+  but one sunk in dark wood had under 3 levels more blue than red where the
+  loose one had 30. A stone is fastened by its girdle, so its lower half
+  stands in the same place as the metal, and a path inside the stone met the
+  metal. Inside a stone there is now only that stone, as if a seat had been
+  cut for it: 27. Sixteen bounces in place of six had made no difference.
+  Cutting away the table as well let light up through a cushion, 15 levels
+  where there had been 2, so the table is left as it is.
 
-All 84 sketches were traced and compared with final. What still differs is a
-coloured stone with dark metal close behind it: the battleaxe's sapphire is
-deep blue drawn and nearly colourless traced. Sixteen bounces in place of six
-(`gemBounces`) made no difference to it.
+All 84 sketches were traced and compared with final, before the stones were
+put right; the ones with stones were looked at again after.
 
 **Save picture** traces the view at 3840 pixels across and 512 samples, and
 downloads a PNG of about 11 MB: 11 s for the rosette, 17 for the ring. The

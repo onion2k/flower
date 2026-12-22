@@ -49,7 +49,7 @@ try {
     diagnosticEl.classList.add('bad');
     // a page for looking at one still thing: drawn as well as the machine can
     // once it has stopped moving, and traced as fast as it can
-  }, { sharpAtRest: true, fillTrace: true, bakedTable: true, cleanTrace: true, brushedTrace: true, traceAtRest: true });
+  }, { sharpAtRest: true, fillTrace: true, bakedTable: true, cleanTrace: true, brushedTrace: true, seatedStones: true, traceAtRest: true });
 } catch (err) {
   diagnosticText.textContent = `renderer unavailable: ${(err as Error).message}`;
   diagnosticEl.classList.add('bad');
