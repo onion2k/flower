@@ -1730,6 +1730,8 @@ joined:
     joins cast 0.5      the same, half as strong
     joins soldered      as it was, and what a sketch gets that says nothing
 
+It is in the library from v0.54.0, which the page is pinned to.
+
 **The method** is a distance field's blend put onto the meshes there already
 are. Near a crossing a part's triangles are cut finer and its vertices moved
 onto one shape, the smooth minimum of every cast part's signed distance, which
