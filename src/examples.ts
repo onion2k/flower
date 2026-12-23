@@ -7,6 +7,7 @@
 export const examples: Record<string, string> = {
   rosette: `# A rosette: eight pierced leaves, studded, with a curl between each
 material gold polished
+joins cast 0.5
 
 part petal = leaf(length: 34, width: 15, thickness: 1.1, piercings: 3, boss: 2.4)
 part stud  = rivet(head: 3.6, height: 1.2, shank: 2.2, grip: 1.1) in rose gold polished
@@ -160,6 +161,7 @@ form cluster {
 # the crown, the seam a closed sweep starts and ends on, so that is where
 # fasten lands the setting.
 material gold polished
+joins cast
 
 part band  = shank(size: 17, width: 2.6, thickness: 1.8, shoulder: 0.55)
 part mount = setting(width: 7, style: claw, claws: 6, height: 3.2)
@@ -277,6 +279,7 @@ form studs {
 # leaves the table dark a little way out, which is what a case does for a
 # piece. The bench lamp beside it is the same thing leaned over the work.
 material gold polished
+joins cast
 
 part rest  = ringStand(baseRadius: 9) in grey plastic matte
 part band  = shank(size: 17, width: 2.6, thickness: 1.8, shoulder: 0.55)
@@ -312,6 +315,7 @@ form display {
 # Pearls are the first non-metal here. They take their names from the trade —
 # white, cream, pink, grey, black, gold — and need no finish word.
 material gold polished
+joins cast 0.5
 
 part petal = leaf(length: 30, width: 14, thickness: 1.0, piercings: 2, boss: 2.2)
 part cup   = collar(inner: 1.2, wall: 1.2, length: 1.4) in gold satin
@@ -605,8 +609,9 @@ form sampler {
 # the twigs; a small twist lets the fan breathe out of its plane. See bonsai
 # for a full tree.
 material rose gold satin
+joins cast
 
-part twig = wire(path: bow((0, 0, 0), (14, 0, 0), sag: 1.4), radius: 1, tip: 0.55, sections: 24)
+part twig = wire(path: bow((0, 0, 0), (14, 0, 0), sag: 1.4), radius: 1, tip: 0.8, sections: 24)
 # a bud at the tips is shrunk six times over, so it is authored large
 part bud  = pearl(radius: 6) in white pearl
 
@@ -628,8 +633,9 @@ form coral {
 # past the limbs with the same rnd()s, land on their ends. "seed 7" at the
 # top would reshuffle every draw.
 material bronze satin
+joins cast
 
-part limb = wire(path: bow((0, 0, 0), (16, 0, 0), sag: 1.8), radius: 1.4, tip: 0.6, sections: 24)
+part limb = wire(path: bow((0, 0, 0), (16, 0, 0), sag: 1.8), radius: 1.4, tip: 0.74, sections: 24)
 part leaf = leaf(length: 32, width: 15, thickness: 2.2, cup: 25deg, curl: 18deg, enamel: emerald) in gold polished
 
 unit crown {
@@ -672,6 +678,7 @@ form tower {
 
   armillary: `# Nested bands on tilted axes, with a pod at the centre
 material brass satin
+joins cast
 
 part outer = band(radius: 34, width: 3.2, thickness: 0.8)
 part mid   = band(radius: 26, width: 2.6, thickness: 0.7) in copper satin
@@ -755,18 +762,21 @@ form narcissus {
 
   fern: `# A pinnate frond: leaflets up a curving rachis, shrinking toward the tip
 material bronze antiqued
+joins cast
 
 let arch = bezier((0,0,0), (16,0,9), (34,0,14), (48,0,8))
 
-part rachis  = wire(path: arch, radius: 1.1, tip: 0.22, sections: 96)
+part rachis  = wire(path: arch, radius: 1.1, tip: 0.3, sections: 96)
 part pinna   = leaf(length: 11, width: 4.4, thickness: 0.55, shape: lanceolate, veins: 3, teeth: 14, droop: 0.1)
-part crozier = wire(path: spiral(start: 0.7, turns: 1.1, growth: 2.6), radius: 0.55, tip: 0.2, sections: 64)
+# drawn from the middle out, so its tip is the thick end: it meets the rachis at the rachis's own size
+part crozier = wire(path: spiral(start: 0.9, turns: 1.3, growth: 2.6), radius: 0.15, tip: 2.2, sections: 80)
 
 form fern {
   place rachis
   # alternate puts successive leaflets on opposite sides, as a real frond does
   repeat pinna around along(arch, 22, from: 0.06, to: 0.94, taper: 0.28, alternate: yes, tilt: -22deg)
-  place crozier at (48, 0, 8) turn 40deg
+  # stood in the plane of the arch, and turned so that it carries on the way the arch was going
+  place crozier at (46.86, 0, 5.14) roll 90deg pitch 32.3deg
 }
 `,
 
@@ -1002,6 +1012,7 @@ form daisy {
 
   poppy: `# Papaver rhoeas — crumpled petals round a dark ring of stamens
 material copper polished
+joins cast
 
 # Five metals, and each is doing a job. The stamens are blackened because a
 # poppy's ring of them is the darkest thing in the flower and reads as a hole;
@@ -1387,6 +1398,7 @@ form boutique {
 
   lily: `# Lilium — six tepals thrown right back, six long stamens, one style
 material silver polished
+joins cast
 
 # A lily's tepals recurve so far that the flower is wider than it is deep:
 # the curl is the largest of any flower here, and a shallow keel keeps each
@@ -1398,12 +1410,16 @@ part anther   = pod(length: 5, width: 1.4, segments: 12) in bronze satin
 part style    = wire(path: through((0,0,0), (0.6,0,16), (2,0,30)), radius: 0.7, tip: 0.8, sections: 30, sides: 8) in gold polished
 part stigma   = bud(length: 3, width: 3, lobes: 3, lobeDepth: 0.2, point: 0.2) in bronze satin
 part floor    = disc(radius: 4, thickness: 1.8, bevel: 0.4) in bronze satin
-part stalk    = stem(path: through((0,0,-1), (1,0,-24), (-1.5,0,-50), (1,0,-76)), radius: 1.8, tip: 0.6, nodes: 3) in bronze satin
+part stalk    = stem(path: through((0,0,0), (1,0,-24), (-1.5,0,-50), (1,0,-76)), radius: 1.8, tip: 0.6, nodes: 3) in bronze satin
 part blade    = leaf(length: 26, width: 5, thickness: 0.5, shape: lanceolate, cup: 30deg, curl: -40deg, curlBias: 2) in bronze satin
 
 unit stamen {
   place filament
   fasten anther to filament.tip
+}
+
+unit whorl {
+  repeat blade around ring(5, radius: 0.9, tilt: -30deg)
 }
 
 form lily {
@@ -1415,9 +1431,10 @@ form lily {
   repeat stamen around ring(6, radius: 1.8, z: 0.8)
   place style at (0, 0, 0.8)
   fasten stigma to style.tip
-  # leaves in whorls up the stem, as a lily carries them
-  repeat blade around ring(5, radius: 1.5, z: -40, tilt: -30deg)
-  repeat blade around ring(5, radius: 1.5, z: -60, phase: 36deg, tilt: -26deg, scale: 0.9)
+  # leaves in whorls up the stem, as a lily carries them. The stem sways, so
+  # each whorl is centred on where the stem is at its own height
+  place whorl at (-0.76, 0, -40)
+  place whorl at (-0.91, 0, -60) turn 36deg scale 0.9
 }
 `,
 
@@ -1490,6 +1507,7 @@ form lotus {
 
   snowdrop: `# Galanthus — one nodding bell on a bent scape, over two strap leaves
 material silver polished
+joins cast 0.5
 
 # Built upright, then hung: the flower is a unit assembled the right way up
 # and turned over at the end of its stalk, the way the fuchsia is, so its
@@ -1547,6 +1565,7 @@ form bangle {
 
   tiara: `# A tiara: graduated brilliants along a double arch, pearls on the peaks
 material platinum polished
+joins cast
 
 # Drawn flat, as a circlet is seen from above: two rails on the same arc,
 # one a little inside the other, and the stones spaced by arc length with
@@ -1625,6 +1644,7 @@ form girandole {
 # that swells up to meet it. The face is a plate fastened by its back to
 # the shank's crown, flipped so the back is what meets the metal.
 material gold satin
+joins cast
 
 part band = shank(size: 18, width: 4.5, thickness: 2, shoulder: 0.9, shoulderSpread: 0.6)
 part face = plate(card(width: 13, height: 11, corner: 3.5), thickness: 2.4, bevel: 0.7) in gold polished engraved runes("tyr", size: 5, depth: 0.16)
@@ -1774,6 +1794,7 @@ form sunflower {
 
   magnolia: `# Magnolia — nine thick tepals in three whorls, on a bare branch
 material silver satin
+joins cast
 
 # A magnolia opens before its leaves, so the branch is bare and the flower is
 # all of it. The tepals are thick and spoon-cupped, and the innermost whorl
@@ -1803,6 +1824,7 @@ form magnolia {
 
   dahlia: `# Dahlia — a pompon: quilled petals by the hundred, each course tighter
 material copper polished
+joins cast
 
 # The quill is the whole trick: a petal rolled into a tube along its length,
 # so a pompon dahlia is not petals but hundreds of small horns, packed on a
@@ -1940,12 +1962,13 @@ form calla {
 
   cherry: `# Prunus — a spray of blossom on a bare twig, five notched petals each
 material rose gold polished
+joins cast
 
 # A branch drawn once and forked by tree(), the blossoms at its tips and a
 # few buds among them. Each flower is a unit: five notched petals in
 # white enamel, a boss of stamens, on a short pedicel, so the tree can
 # place the whole thing at every twig end.
-part twig   = wire(path: bow((0, 0, 0), (18, 0, 0), sag: 1.2), radius: 1.1, tip: 0.6, sections: 24) in bronze antiqued
+part twig   = wire(path: bow((0, 0, 0), (18, 0, 0), sag: 1.2), radius: 1.1, tip: 0.84, sections: 24) in bronze antiqued
 part petal  = petal(length: 8, width: 7, thickness: 0.35, shape: round, edge: notched, edgeDepth: 0.14, cup: 30deg, curl: -10deg, enamel: white)
 part thread = wire(path: through((0,0,0), (0.4,0,2.5), (1.2,0,4.5)), radius: 0.22, tip: 0.6, sections: 12, sides: 6) in gold polished
 part anther = bead(radius: 0.4, segments: 8) in bronze satin
@@ -2120,6 +2143,7 @@ form mirror {
 # hoop — and the settings sit on its outer face on a ring tilted a quarter
 # turn, the way a bangle's do, at the band's outer radius.
 material platinum polished
+joins cast 0.5
 
 part band   = shank(size: 17, width: 3.2, thickness: 1.8, shoulder: 0)
 part collet = setting(width: 2.6, style: bezel, height: 1.3)
@@ -2142,6 +2166,7 @@ form eternity {
 # crown as a unit. The shoulder stones are set on the band itself, on rings
 # tilted a quarter turn and turned to either side of the crown.
 material platinum polished
+joins cast
 
 part band   = shank(size: 17, width: 2.4, thickness: 1.8, shoulder: 0.4)
 part mount  = setting(width: 6.5, style: claw, claws: 4, height: 3)
@@ -2178,6 +2203,7 @@ form halo {
 # circle standing on edge, so it is drawn in the plane the earring hangs
 # in, and the beads sit on its lowest reach.
 material gold polished
+joins cast
 
 part hoop = wire(path: circle(radius: 11), radius: 0.8, closed: yes, sections: 160)
 part hook = wire(path: through((0, 0, 14), (2.5, 0, 12), (5, 0, 6), (4, 0, -1), (1.5, 0, -6)), radius: 0.45, tip: 0.7, sections: 60)

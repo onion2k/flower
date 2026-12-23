@@ -25,8 +25,9 @@ A sketch of a few lines describes a piece in its own vocabulary and is
 drawn, at once, as a photograph would show it. Concretely:
 
 - A small language of parts (plates, wires, revolves, sheets), joins
-  (fasten to an anchor, solder fillets) and symmetries places real
-  geometry from a sentence, and every number in it can be scrubbed live.
+  (fasten to an anchor; soldered, or cast as one piece) and symmetries
+  places real geometry from a sentence, and every number in it can be
+  scrubbed live.
 - One material record covers metals, nacre, gems, enamel, wood, plastic
   and light, drawn procedurally so a groove is the same width on a plate,
   a wire and a bead, and lettering and pattern are cut in millimetres.

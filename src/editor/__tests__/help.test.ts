@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { CompletionContext } from '@codemirror/autocomplete';
 import { EditorState } from '@codemirror/state';
-import { callAt } from '../help';
+import { callAt, complete, statementHint } from '../help';
 
 const call = (doc: string, needle: string, offset = 0) => {
   const pos = doc.indexOf(needle) + offset;
@@ -104,5 +105,27 @@ describe('callAt: an unclosed call still resolves while being typed', () => {
     // the cursor on the second part's own call still resolves to that call
     const secondCall = call(doc, 'length: 10', 1);
     expect(secondCall?.callee).toBe('leaf');
+  });
+});
+
+const at = (doc: string) => EditorState.create({ doc, selection: { anchor: doc.length } });
+
+describe('joins: what the editor offers and says', () => {
+  const offered = (doc: string) => complete(new CompletionContext(at(doc), doc.length, false))?.options.map((o) => o.label);
+
+  it('offers "cast" and "soldered" after "joins"', () => {
+    expect(offered('joins ')).toEqual(['cast', 'soldered']);
+    expect(offered('joins so')).toEqual(['cast', 'soldered']);
+  });
+
+  it('offers neither after the word is given', () => {
+    expect(offered('joins cast ')).toBeUndefined();
+  });
+
+  it('says what each does, and what the number is', () => {
+    const hint = statementHint(at('joins cast'), 10);
+    expect(hint).toMatch(/joins cast/);
+    expect(hint).toMatch(/joins soldered/);
+    expect(hint).toMatch(/0\.5 half as strong/);
   });
 });

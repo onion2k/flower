@@ -1,7 +1,8 @@
 import { createConnectivityWorker, type ConnectivityRequest, type ConnectivityResponse } from 'artshape-render/assembly/connectivity.client';
+import { createBlender } from 'artshape-render/assembly/blend.client';
 import { catalogue, catalogueGroups, catalogueNames } from './spike/catalogue';
 import { examples, exampleGroups, exampleNames } from './examples';
-import { compile } from 'artshape-render/dsl';
+import { compile, type Sketch } from 'artshape-render/dsl';
 import { metalNames, finishNames } from 'artshape-render/render/materials';
 import type { EnvPreset } from 'artshape-render/render/env';
 import { forms, formNames } from './spike/forms';
@@ -19,6 +20,7 @@ import { meanRadiance, parseHdr } from 'artshape-render/render/hdr';
 import { createEditor } from './editor/index';
 import { buildPalette } from './editor/palette';
 import { rebuilder } from './editor/rebuild';
+import { joinedSpans, joiner } from './editor/joined';
 import { sketchNames } from './editor/help';
 import { store } from './editor/store';
 import { download, savePicture } from './picture';
@@ -392,6 +394,8 @@ async function finePicture(options?: PictureOptions): Promise<Blob> {
   };
   if (detail() < 1) { setDetail(1); rebuild(); }
   try {
+    // a shape still being cast is waited for: the picture is of the joined piece
+    await joins.settled(options?.signal);
     return await viewer.picture(options);
   } finally {
     if (applyDetail()) rebuild();
@@ -422,6 +426,8 @@ materialSet.append(
   picker('metal', metalNames, state.metal, (v) => {
     state.metal = v;
     viewer.setMaterial(state.metal, state.finish);
+    // which parts are of one metal may have changed, and so what is cast together
+    joins.panel(v);
   }, (sel) => { metalSelect = sel; }),
   picker('finish', finishNames, state.finish, (v) => {
     state.finish = v;
@@ -702,7 +708,11 @@ function matcherAt(pos: number): (p: Placement) => boolean {
   };
 }
 
+/** A click on nothing put the highlight out, and a swap to the joined shape leaves it out. */
+let dismissed = false;
+
 function selectFromSource(pos: number) {
+  dismissed = false;
   if (labelled.length) layoutLabels();
   if (!shown.length) return;
   const matches = matcherAt(pos);
@@ -727,11 +737,10 @@ function selectFromSource(pos: number) {
     downAt = null;
     if (moved > 4 || !shown.length) return;
     const hit = viewer.pick(e.clientX, e.clientY);
-    if (!hit) { viewer.setSelection(null); return; }
-    const placement = shown[hit.group]?.placements[hit.instance];
+    const placement = hit ? shown[hit.group]?.placements[hit.instance] : undefined;
     const origin = placement?.origins[0];
     if (origin) editor.jumpTo(origin.start, origin.end);
-    else viewer.setSelection(null);
+    else { dismissed = true; viewer.setSelection(null); }
   });
 }
 
@@ -800,12 +809,47 @@ viewer.onFrame = () => {
   for (const follow of cameraFollowers) follow(view);
 };
 
+/** What is on the screen: the piece as it was compiled, or that piece cast together. */
+let onScreen: Assembly;
+/** Where the compiled parts were declared, which the joined parts are told from. */
+let sketchSpans = new Map<Part, Span>();
+
+/** Put a shape on the stage, with what is laid over it: where the camera stands is left as it is. */
+function present(shape: Assembly) {
+  const [kind] = select.value.split(':');
+  onScreen = shape;
+  const groups = groupByMesh(shape);
+  viewer.setInstanced(groups);
+  shown = isSketchKind(kind) ? groups : [];
+  labelled = state.showAnchors && isSketchKind(kind)
+    ? shape.placements.flatMap((p) => p.anchors.map((a) => ({ placement: p, anchor: a })))
+    : [];
+  if (dismissed) viewer.setSelection(null);
+  else selectFromSource(editor.view.state.selection.main.head);
+  layoutLabels();
+}
+
+/** A cast sketch's parts go up plain, and are swapped for the joined shape when the worker sends it. */
+const joins = joiner({
+  blender: createBlender,
+  later: (then, ms) => window.setTimeout(then, ms),
+  cancel: (handle) => window.clearTimeout(handle as number),
+  now: () => performance.now(),
+  show: (shape, plain) => {
+    partSpans = joinedSpans(plain, shape, sketchSpans);
+    present(shape);
+  },
+  changed: () => redrawStats(),
+  warn: (message) => console.warn(message),
+});
+
 function build() {
   const [kind] = select.value.split(':');
   editorPane.classList.toggle('open', isSketchKind(kind));
 
   const t0 = performance.now();
   let assembly: Assembly;
+  let sketch: Sketch | undefined;
   partSpans = new Map();
 
   if (isSketchKind(kind)) {
@@ -815,11 +859,13 @@ function build() {
       diagnosticText.textContent = `line ${result.error.line}: ${result.error.message}`;
       diagnosticEl.classList.add('bad');
       // keep the last good shape on screen rather than blanking on every keystroke
+      joins.unbuilt(select.value);
       return;
     }
     diagnosticText.textContent = `${result.sketch!.formName} — ${result.sketch!.assembly.stats().instances} placements`;
     diagnosticEl.classList.remove('bad');
-    assembly = result.sketch!.assembly;
+    sketch = result.sketch!;
+    assembly = sketch.assembly;
     partSpans = result.sketch!.partSpans;
     sketchNames.parts = new Map([...partSpans.keys()].map((p) => [p.name, p.anchors.map((a) => a.name)]));
     sketchNames.units = [...editor.get().matchAll(/^\s*unit\s+([a-zA-Z_]\w*)/gm)].map((m) => m[1]);
@@ -837,10 +883,11 @@ function build() {
   }
   const ms = performance.now() - t0;
 
-  const groups = groupByMesh(assembly);
-  viewer.setInstanced(groups);
-  shown = isSketchKind(kind) ? groups : [];
-  selectFromSource(editor.view.state.selection.main.head);
+  sketchSpans = partSpans;
+  const shape = joins.built(select.value, assembly, sketch ?? {}, state.metal);
+  partSpans = joinedSpans(assembly, shape, sketchSpans);
+  dismissed = false;
+  present(shape);
 
   const bounds = assembly.bounds();
   const span = Math.max(
@@ -857,10 +904,6 @@ function build() {
     ? assembly.placements.flatMap((p) => p.anchors)
     : [];
   viewer.setAnchors(anchors, span * 0.02);
-  labelled = state.showAnchors && isSketchKind(kind)
-    ? assembly.placements.flatMap((p) => p.anchors.map((a) => ({ placement: p, anchor: a })))
-    : [];
-  layoutLabels();
 
   if (framed !== select.value) {
     viewer.frameBounds(bounds);
@@ -914,26 +957,46 @@ function requestConnectivity(assembly: Assembly, token: number) {
   connectivityWorker.postMessage(request);
 }
 
+/** How the joins of a cast sketch stand; no row for a piece that is not cast. */
+function joinRows(): Array<[string, string, string?]> {
+  const status = joins.status;
+  if (!status) return [];
+  if (status.state === 'casting') return [['joins', 'casting…']];
+  if (status.state === 'failed') return [['joins', 'not cast', 'warn']];
+  return [['joins', `cast, ${status.seconds.toFixed(1)} s`]];
+}
+
+/**
+ * The stats of a build. The triangles and draw calls are of what is on the
+ * screen, which a joined shape changes after the build has returned; the
+ * bodies are counted once, of the piece as compiled.
+ */
 function report(assembly: Assembly, ms: number, span: number) {
-  const s = assembly.stats();
-  const rows: Array<[string, string, string?]> = [
-    ['instances', s.instances.toLocaleString()],
-    ['distinct parts', String(s.uniqueParts)],
-    ['draw calls', String(s.uniqueParts), 'hi'],
-    ['unique triangles', s.uniqueTriangles.toLocaleString()],
-    ['drawn triangles', s.drawnTriangles.toLocaleString()],
-    ['mirrored', String(s.mirrored)],
-    ['extent', `${span.toFixed(0)} mm`],
-    ['generate', `${ms.toFixed(1)} ms`],
-    // Whether the model is one solid, which is what an STL has to be. Nothing on
-    // screen distinguishes a petal welded to the receptacle from one a hair clear
-    // of it, so without this the only way to find out is to try to print it.
-    ['bodies', '…'],
-  ];
+  // Whether the model is one solid, which is what an STL has to be. Nothing on
+  // screen distinguishes a petal welded to the receptacle from one a hair clear
+  // of it, so without this the only way to find out is to try to print it.
+  let counted: [string, string, string?] = ['bodies', '…'];
   const draw = () => {
+    const s = onScreen.stats();
+    const rows: Array<[string, string, string?]> = [
+      ['instances', s.instances.toLocaleString()],
+      ['distinct parts', String(s.uniqueParts)],
+      ['draw calls', String(s.uniqueParts), 'hi'],
+      ['unique triangles', s.uniqueTriangles.toLocaleString()],
+      ['drawn triangles', s.drawnTriangles.toLocaleString()],
+      ['mirrored', String(s.mirrored)],
+      ['extent', `${span.toFixed(0)} mm`],
+      ['generate', `${ms.toFixed(1)} ms`],
+      ...joinRows(),
+      counted,
+    ];
     statsEl.innerHTML = [...rows, gpuRow()]
       .map(([k, v, cls]) => `<tr${k === 'gpu' ? ' class="gpu" title="click to copy a report of what this machine measured"' : ''}><td>${k}</td><td class="${cls ?? ''}">${v}</td></tr>`)
       .join('');
+    const ratio = s.drawnTriangles / Math.max(s.uniqueTriangles, 1);
+    budgetEl.innerHTML =
+      `<b class="pass">${ratio.toFixed(1)}× reuse</b>` +
+      `${s.instances} placements built from ${s.uniqueTriangles.toLocaleString()} triangles of real geometry`;
   };
   draw();
   redrawStats = () => { shownRung = viewer.pacing.rung; shownScale = viewer.pacing.scale; draw(); };
@@ -941,7 +1004,7 @@ function report(assembly: Assembly, ms: number, span: number) {
   const token = ++connectivityToken;
   onConnectivity = ({ token: answered, bodies, floating }) => {
     if (answered !== connectivityToken) return;
-    rows[rows.length - 1] = [
+    counted = [
       'bodies',
       bodies === 1 ? '1' : `${bodies}${floating ? ` (${floating} loose)` : ''}`,
       bodies === 1 ? 'hi' : 'warn',
@@ -949,11 +1012,6 @@ function report(assembly: Assembly, ms: number, span: number) {
     draw();
   };
   requestConnectivity(assembly, token);
-
-  const ratio = s.drawnTriangles / Math.max(s.uniqueTriangles, 1);
-  budgetEl.innerHTML =
-    `<b class="pass">${ratio.toFixed(1)}× reuse</b>` +
-    `${s.instances} placements built from ${s.uniqueTriangles.toLocaleString()} triangles of real geometry`;
 }
 
 /**

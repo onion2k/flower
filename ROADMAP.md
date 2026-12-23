@@ -17,6 +17,9 @@ the code.
   revolve of a silhouette, and a parametric sheet thickened into a shell
   (`mesh/surface.ts`). New shapes are mostly new outlines, curves and
   functions, not new mesh code.
+- **Parts of one metal can be cast into each other.** `joins cast` in a sketch
+  gives every place where two parts of one metal cross a smooth fillet, and
+  the parts stay parts: engraved, enamelled, clicked on and counted as before.
 - **Every mesh carries surface coordinates in millimetres** (`Mesh.engrave`)
   beside its 0..1 uv: flat coordinates on a plate's caps, arc length and
   perimeter on a sweep, angle times local radius and silhouette distance on a
@@ -1714,6 +1717,104 @@ picture than on the page.
 
 A single part from the picker showed *export*, which would have written some
 other sketch's text. It does not now.
+
+## Parts cast into each other, December 2026
+
+Close to, many of the pieces were plainly a collection of parts: branches left
+a trunk at a hard V with a step in it, a setting stood on its band, a leaflet
+was pushed into its stem. The one join there was, a bead of solder, was laid
+only where a sketch said `fasten`. Now a sketch can say how its parts are
+joined:
+
+    joins cast          parts of one metal flow into each other, as in one casting
+    joins cast 0.5      the same, half as strong
+    joins soldered      as it was, and what a sketch gets that says nothing
+
+**The method** is a distance field's blend put onto the meshes there already
+are. Near a crossing a part's triangles are cut finer and its vertices moved
+onto one shape, the smooth minimum of every cast part's signed distance, which
+is the same function whichever part asks, so the two surfaces meet and shade as
+one. Everywhere else a part is the mesh it was. A blend is as wide as twice the
+root of the two parts' thicknesses, times how squarely they cross, so it falls
+to nothing where two wires run side by side. Stones, pearls, lights and
+glazed faces are never moved, and two metals keep a crisp line and their
+solder.
+
+Tried and taken out: a new patch of surface laid over each join, which looked
+right from a distance and wrinkled close to.
+
+**It is worked out off the thread.** An edit puts up the plain parts at once,
+as before, and the cast shape replaces them 0.3 s after the last edit. A number
+dragged for two seconds put up 24 plain pieces and asked for no blend; one was
+asked for when it was let go, and of 132 frames filmed none flashed. A saved
+picture waits for the cast shape.
+
+Milliseconds to blend, on one thread of an M4 Pro at the catalogue's density,
+and the triangles drawn:
+
+| | time | target | plain | cast |
+| --- | --- | --- | --- | --- |
+| ring | 70 | 1,000 | 5,838 | 15,608 |
+| lily | 154 | 1,000 | 123,492 | 130,620 |
+| fern | 224 | 1,000 | 113,168 | 123,742 |
+| coral | 285 | 1,000 | 202,176 | 234,612 |
+| rosette (0.5) | 91 | 3,000 | 74,736 | 139,280 |
+| king (left soldered) | 693 | 3,000 | 39,000 | 204,080 |
+| cherry | 712 | 3,000 | 591,264 | 756,168 |
+| bonsai | 5,647 | 10,000 | 1,143,756 | 1,359,582 |
+| boutique (left soldered) | 6,094 | 10,000 | 843,316 | 1,148,994 |
+
+The triangles were twice that until they were timed. Cut evenly to a quarter of
+the blend's width, eternity went from 13,000 to 432,000 and its frame took
+twice as long. They are cut to a half first now, and to a quarter only where the
+shape turns by nine degrees or goes under its neighbour, and no picture showed
+the difference. Leaving out what is hidden under a neighbour was tried as well:
+it saved up to a tenth more, and poppy counted as two bodies, so it is not done.
+
+A moving frame, in milliseconds at the ladder's full scale (1.8 Mpx in draft,
+3.26 in final), the median of 34, twice, against the page before it:
+
+| | draft before | draft cast | final before | final cast |
+| --- | --- | --- | --- | --- |
+| ring | 8.0 | 6.1 | 9.6 | 10.1 |
+| cherry | 9.2 | 10.1 | 21.1 | 23.0 |
+| brooch | 7.8 | 9.4 | 11.8 | 13.5 |
+| eternity | 7.7 | 12.2 | 10.2 | 14.8 |
+| bonsai | 15.1 | 19.4 | 33.4 | 44.3 |
+
+Ring and cherry were to be held to 10% and are. The other three are not:
+eternity's sixty narrow blends cost it half as much again, and bonsai's 364
+different meshes a third.
+
+**Nineteen of the 83 sketches are cast,** each looked at before and after, close
+to and whole. At 1: ring, display, signet, tiara, hoops, halo, coral, bonsai,
+fern, lily, cherry, magnolia, dahlia, poppy and armillary. At 0.5: eternity,
+brooch, rosette and snowdrop. The rest stay soldered because a blend made them
+worse, or as good as no different:
+
+- *It has edges that ought to be crisp:* the deco pieces, the tower, the clock, the
+  mirror, the chess pieces and the weapons. A thin collar comes out ragged.
+- *Its small parts melt:* the seeds of the daisy and the sunflower, digitalis's
+  buds, the scales of the fabergé crown.
+- *Its parts hardly cross, or lie nearly flush:* the leaves of crocus, bluebell,
+  iris and tulip where they leave the ground. A blend can only be as good as the
+  crossing it is given, and these sketches want drawing again before it would
+  help them.
+- *Its links are meant to be loose:* necklace, locket, riviere.
+- *It takes too long:* bouquet (17 s) and seedhead (10 s).
+
+Five sketches were changed as well. A branch now keeps more of its thickness to
+its tip on coral, bonsai and cherry, since the next one starts at full size and
+the blend cannot hide a step. The fern's crozier carries on from the end of its
+stem, where it used to stand beside it, and the lily's stem reaches its flower
+and its leaves stand round the stem where the stem is.
+
+**The tracer took 256 different meshes at most,** and a cast bonsai has 364. Its
+table grows with the piece now, to 4,096. Bonsai, coral and the ring were traced
+and saved from the page.
+
+Not right yet: after a picture is saved in draft, the plain piece shows for a
+moment before the cast one is back.
 
 ## Open, from the first phase
 

@@ -193,13 +193,16 @@ function render(view: EditorView, dom: HTMLElement) {
 const MODIFIERS = ['at', 'turn', 'pitch', 'roll', 'scale', 'offset', 'flip', 'in', 'as'];
 
 /** When the cursor is not in a call, say what the line could take instead. */
-function statementHint(state: EditorState, pos: number): string {
+export function statementHint(state: EditorState, pos: number): string {
   const line = state.doc.lineAt(pos).text.trim();
   const word = line.split(/\s+/)[0];
   if (word === 'place' || word === 'fasten') {
     const have = new Set(line.split(/\s+/));
     const rest = MODIFIERS.filter((m) => !have.has(m));
     return `${word} … ${rest.map((m) => m === 'at' ? 'at (x, y, z)' : m === 'in' ? 'in <metal> <finish>' : m === 'as' ? 'as <name>' : m === 'flip' ? 'flip' : `${m} <n>`).join(' · ')}`;
+  }
+  if (word === 'joins') {
+    return 'joins cast <n> — parts of one metal flow into each other, as in one casting; n is how strongly, 1 if left out and 0.5 half as strong · joins soldered — each part keeps its own edge, with solder where fastened';
   }
   if (word === 'repeat') return 'repeat <part or unit> around ring · radial · dihedral · mirror · helical · phyllotaxis · shell · along · spray · nested · compose';
   if (word === 'part' && !line.includes('(')) return 'part <name> = ' + PART_NAMES.join(' · ');
@@ -247,7 +250,9 @@ function completeStatement(context: CompletionContext, word: { from: number; to:
   }
   // these spots take exactly one kind of word, so the list opens on the space before it
   let options: Completion[] | null = null;
-  if (/\bfasten\s+$/.test(before)) {
+  if (/^\s*joins\s+$/.test(before)) {
+    options = [{ label: 'cast', type: 'keyword' }, { label: 'soldered', type: 'keyword' }];
+  } else if (/\bfasten\s+$/.test(before)) {
     options = parts.map((p) => ({ label: p, type: 'variable', detail: 'part' }));
   } else if (/\bfasten\s+\S+\s+to\s+$/.test(before)) {
     // what has been placed so far in this block is what can be fastened to
@@ -268,7 +273,7 @@ function completeStatement(context: CompletionContext, word: { from: number; to:
   return options?.length ? { from: word.from, options, validFor: /^[a-zA-Z_]\w*$/ } : null;
 }
 
-function complete(context: CompletionContext) {
+export function complete(context: CompletionContext) {
   const word = context.matchBefore(/[a-zA-Z_][a-zA-Z0-9_]*|/);
   if (!word) return null;
   const statement = completeStatement(context, word);

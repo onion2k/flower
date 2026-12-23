@@ -8,6 +8,7 @@ symmetries, metals and finishes — and it is drawn at once as a
 photograph would show it, on a table, in light you can move.
 
     material gold polished
+    joins cast
 
     part band  = shank(size: 17, width: 2.6, thickness: 1.8, shoulder: 0.55)
     part mount = setting(width: 7, style: claw, claws: 6, height: 3.2)
@@ -23,7 +24,9 @@ That is the `ring` example, less the comment it opens with. `size` on a
 shank is the inner diameter — the finger it has to fit round, which is the
 one measurement a ring actually answers for — and the rest is built
 outward from it. `fasten` puts a part on a named anchor of another: the
-setting on the band's crown, the stone on the setting's seat.
+setting on the band's crown, the stone on the setting's seat. `joins cast`
+has parts of one metal flow into each other, as they would in one casting;
+without it, or with `joins soldered`, each keeps its own edge.
 
 The drawing is [artshape-render](https://github.com/onion2k/artshape-render),
 a dependency: the parts, the assembly, the language and the renderer over
